@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>記憶大考驗</title>
+<style>
+  :root {
+    --pink: #f3a9c0;
+    --pink-dark: #df789b;
+    --peach: #ffe0d5;
+    --lavender: #e8ddff;
+    --mint: #d9f2e7;
+    --ink: #594b5b;
+    --muted: #8d7e8e;
+    --paper: #fffafd;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; padding: 24px 14px;
+    font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 12%, #ffe1ec 0 8%, transparent 8.5%),
+      radial-gradient(circle at 88% 18%, #eee5ff 0 7%, transparent 7.5%),
+      linear-gradient(135deg, #fff1f5, #fff8ef 55%, #f4efff);
+    display: flex; justify-content: center; align-items: center;
+  }
+  .app {
+    width: min(760px, 100%); background: rgba(255,255,255,.92);
+    border: 2px solid #fff; border-radius: 28px; padding: clamp(20px, 4vw, 38px);
+    box-shadow: 0 18px 55px rgba(183, 126, 157, .16);
+  }
+  .topline { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:20px; }
+  .brand { font-size: .9rem; font-weight: 800; color: var(--pink-dark); letter-spacing: .08em; }
+  .pill { background:#fff0f5; color:var(--pink-dark); border-radius:99px; padding:7px 13px; font-size:.82rem; font-weight:800; }
+  h1 { margin: 8px 0 12px; font-size: clamp(2rem, 6vw, 3.3rem); line-height:1.15; color:#cb6f91; text-align:center; }
+  h2 { margin: 0 0 10px; font-size: clamp(1.35rem, 4vw, 1.8rem); text-align:center; }
+  p { line-height:1.75; color:var(--muted); }
+  .center { text-align:center; }
+  .hero-emoji { font-size: clamp(3.5rem, 12vw, 6rem); text-align:center; margin: 8px 0 12px; }
+  .subtitle { text-align:center; max-width:500px; margin:0 auto 24px; }
+  .rules { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:24px 0; }
+  .rule { border-radius:17px; padding:14px 10px; text-align:center; background:#fff4f7; }
+  .rule:nth-child(2) { background:#f5f0ff; }
+  .rule:nth-child(3) { background:#effaf4; }
+  .rule b { display:block; margin-bottom:5px; }
+  .rule span { font-size:.85rem; color:var(--muted); }
+  button {
+    border:0; cursor:pointer; font:inherit; font-weight:800; border-radius:15px;
+    padding:13px 20px; transition:transform .15s, box-shadow .15s, opacity .15s;
+  }
+  button:hover { transform:translateY(-2px); box-shadow:0 7px 16px rgba(190,116,150,.18); }
+  button:focus-visible { outline:3px solid #8b78c9; outline-offset:3px; }
+  button:disabled { cursor:not-allowed; opacity:.5; transform:none; box-shadow:none; }
+  .primary { display:block; width:min(320px,100%); margin:22px auto 0; color:white; background:linear-gradient(135deg,#ee9fba,#d77da2); font-size:1.08rem; }
+  .secondary { background:#f4eefb; color:#8069a6; }
+  .ghost { background:#fff1f5; color:#c96f91; }
+  .status { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0 18px; }
+  .status span { background:#fff5f8; padding:8px 12px; border-radius:99px; font-weight:800; font-size:.9rem; }
+  .progress { height:9px; background:#f4eaf0; border-radius:99px; overflow:hidden; margin:12px 0 24px; }
+  .progress > div { height:100%; background:linear-gradient(90deg,#f2a8c0,#b9a5ec); width:0%; transition:width .25s; }
+  .prompt { text-align:center; font-size:1.1rem; font-weight:800; margin:16px 0; }
+  .timer { color:#cb6f91; font-size:1.15rem; font-weight:900; text-align:center; margin:8px; }
+  .symbol-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; max-width:560px; margin:18px auto; }
+  .symbol {
+    aspect-ratio:1; display:flex; align-items:center; justify-content:center;
+    border-radius:19px; background:linear-gradient(145deg,#fff1f5,#fff9fb);
+    border:2px solid #f8dce6; font-size:clamp(2rem,7vw,3.3rem);
+    box-shadow:0 4px 0 #f2d5e0; user-select:none;
+  }
+  .symbol.hidden { background:linear-gradient(145deg,#eee8fb,#f8f4ff); border-color:#e1d7f5; color:#a995ca; font-size:2rem; }
+  .choice-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; max-width:560px; margin:18px auto; }
+  .choice {
+    aspect-ratio:1; padding:5px; font-size:clamp(1.8rem,6vw,2.8rem);
+    background:#fff; border:2px solid #f2dce6; box-shadow:0 4px 0 #f2dce6;
+  }
+  .choice.correct { background:#e8f8ef; border-color:#9dd9b8; box-shadow:0 4px 0 #c4ead3; }
+  .choice.wrong { background:#fff0f0; border-color:#efaaaa; box-shadow:0 4px 0 #f3cccc; }
+  .choice:disabled { opacity:1; }
+  .feedback { min-height:58px; text-align:center; margin:14px auto; font-weight:800; line-height:1.6; }
+  .feedback.good { color:#42966a; }
+  .feedback.bad { color:#cb6f72; }
+  .sequence-box { min-height:108px; display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; margin:18px auto; }
+  .sequence-item { width:58px; height:58px; border-radius:15px; display:grid; place-items:center; font-size:2rem; background:#f5efff; }
+  .sequence-item.active { background:#ffe5ee; transform:scale(1.12); outline:3px solid #e89bb5; }
+  .sequence-inputs { display:flex; justify-content:center; gap:9px; flex-wrap:wrap; margin:16px 0; }
+  .sequence-inputs button { width:65px; height:65px; padding:4px; font-size:2rem; background:#fff4f8; border:2px solid #f1d9e3; }
+  .answer-slots { display:flex; justify-content:center; gap:8px; margin:15px 0; }
+  .slot { width:54px; height:54px; border-radius:13px; border:2px dashed #d9c9e9; display:grid; place-items:center; font-size:1.8rem; background:#fbf9ff; }
+  .result-score { font-size:3rem; color:#cb6f91; font-weight:900; text-align:center; }
+  .result-card { background:#fff5f8; border-radius:20px; padding:18px; margin:20px 0; }
+  .result-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; text-align:center; }
+  .result-stats div { background:white; border-radius:14px; padding:12px 6px; }
+  .result-stats strong { display:block; font-size:1.35rem; color:#bd7395; }
+  .hidden-screen { display:none; }
+  .small-note { font-size:.82rem; text-align:center; margin-top:18px; }
+  @media (max-width:520px) {
+    .rules { grid-template-columns:1fr; }
+    .symbol-grid,.choice-grid { gap:8px; }
+    .symbol { border-radius:13px; }
+    .status { justify-content:center; }
+    .app { border-radius:22px; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="topline">
+    <div class="brand">✿ MEMORY PLAY ✿</div>
+    <div class="pill" id="topPill">動動腦，記得牢</div>
+  </div>
+
+  <section id="home">
+    <div class="hero-emoji">🧠🌷✨</div>
+    <h1>記憶大考驗</h1>
+    <p class="subtitle">準備好挑戰你的記憶力了嗎？觀察圖案、記住順序，一起闖過三個有趣關卡！</p>
+    <div class="rules">
+      <div class="rule"><b>🍓 第一關</b><span>記住 4 個圖案</span></div>
+      <div class="rule"><b>🌈 第二關</b><span>記住 6 個圖案</span></div>
+      <div class="rule"><b>🐣 第三關</b><span>記住出現順序</span></div>
+    </div>
+    <p class="center">每答對一題可獲得 <b style="color:#d77da2">10 分</b>，看看你能拿到幾分！</p>
+    <button class="primary" id="startBtn">開始遊戲 ♡</button>
+    <p class="small-note">小提醒：遊戲會依照你的表現給予鼓勵與評價。</p>
+  </section>
+
+  <section id="game" class="hidden-screen">
+    <div class="status">
+      <span id="levelLabel">第一關</span>
+      <span id="scoreLabel">⭐ 分數：0</span>
+      <span id="questionLabel">題目 1 / 4</span>
+    </div>
+    <div class="progress"><div id="progressBar"></div></div>
+    <h2 id="gameTitle">圖案記憶</h2>
+    <p class="prompt" id="instruction">請仔細記住這些圖案！</p>
+    <div class="timer" id="timer">⏳ 5 秒</div>
+    <div id="gameArea"></div>
+    <div class="feedback" id="feedback" aria-live="polite"></div>
+    <div class="center" id="nextWrap"></div>
+  </section>
+
+  <section id="result" class="hidden-screen">
+    <div class="hero-emoji">🏆🎀🌟</div>
+    <h1>挑戰完成！</h1>
+    <p class="center">你完成了所有關卡，太棒了！</p>
+    <div class="result-card">
+      <div class="center">你的總分</div>
+      <div class="result-score" id="finalScore">0 分</div>
+      <div class="result-stats">
+        <div><strong id="correctCount">0</strong><span>答對題數</span></div>
+        <div><strong id="totalCount">0</strong><span>總題數</span></div>
+        <div><strong id="accuracy">0%</strong><span>正確率</span></div>
+      </div>
+    </div>
+    <h2 id="evaluation">表現不錯！</h2>
+    <p class="center" id="evaluationText"></p>
+    <button class="primary" id="restartBtn">再挑戰一次 ↻</button>
+    <p class="small-note">記憶力可以透過練習慢慢進步，今天也辛苦了！</p>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const screens = ["home", "game", "result"];
+  const symbols = ["🍎","🐱","🌸","🚗","🍓","🐶","⭐","🍉","🦋","🍩","🐸","🌻","🍇","🐼","⚽","🍦","🚀","🐰","🎈","🍋"];
+  let score = 0, correct = 0, total = 0, level = 1, question = 0;
+  let timerId = null, lock = false, currentSet = [], answerSet = [], sequence = [], sequencePick = [];
+  let levelStats = [];
+
+  function showScreen(name) {
+    screens.forEach(s => $(s).classList.toggle("hidden-screen", s !== name));
+    $("topPill").textContent = name === "home" ? "動動腦，記得牢" : name === "result" ? "記憶小高手" : "加油，你可以的！";
+  }
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+  function setFeedback(msg, type="") {
+    $("feedback").textContent = msg;
+    $("feedback").className = "feedback " + type;
+  }
+  function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; }
+  function countdown(seconds, done) {
+    stopTimer();
+    let left = seconds;
+    $("timer").textContent = `⏳ ${left} 秒`;
+    timerId = setInterval(() => {
+      left--;
+      $("timer").textContent = left > 0 ? `⏳ ${left} 秒` : "時間到！";
+      if (left <= 0) { stopTimer(); done(); }
+    }, 1000);
+  }
+  function updateStatus() {
+    const labels = ["第一關｜圖案記憶","第二關｜進階記憶","第三關｜順序記憶"];
+    $("levelLabel").textContent = labels[level-1];
+    $("scoreLabel").textContent = `⭐ 分數：${score}`;
+    $("questionLabel").textContent = `題目 ${question} / 4`;
+    $("progressBar").style.width = `${((level-1)*4+question)/12*100}%`;
+  }
+  function startGame() {
+    stopTimer(); score=0; correct=0; total=0; level=1; question=1; levelStats=[];
+    showScreen("game"); startLevel();
+  }
+  function startLevel() {
+    updateStatus(); setFeedback(""); $("nextWrap").innerHTML="";
+    if (level === 1 || level === 2) startPictureRound();
+    else startSequenceRound();
+  }
+  function nextQuestion() {
+    if (question < 4) { question++; startLevel(); }
+    else {
+      levelStats.push({level, score});
+      if (level < 3) { level++; question=1; startLevel(); }
+      else finishGame();
+    }
+  }
+  function startPictureRound() {
+    const count = level === 1 ? 4 : 6;
+    const pool = shuffle(symbols).slice(0, count);
+    currentSet = pool;
+    $("gameTitle").textContent = level === 1 ? "第一關：圖案記憶" : "第二關：進階圖案記憶";
+    $("instruction").textContent = `請在時間內記住這 ${count} 個圖案！`;
+    $("gameArea").innerHTML = `<div class="symbol-grid">${pool.map(x=>`<div class="symbol">${x}</div>`).join("")}</div>`;
+    $("timer").style.display = "block";
+    $("nextWrap").innerHTML="";
+    countdown(5, () => showChoices(count));
+  }
+  function showChoices(count) {
+    $("instruction").textContent = "哪些圖案剛剛出現過？請選出全部正確答案。";
+    $("timer").style.display = "none";
+    answerSet = shuffle([...currentSet, ...shuffle(symbols.filter(x=>!currentSet.includes(x))).slice(0, count)]);
+    $("gameArea").innerHTML = `<div class="choice-grid">${answerSet.map((x,i)=>`<button class="choice" data-index="${i}" aria-label="選擇圖案 ${i+1}">${x}</button>`).join("")}</div><p class="center">已選擇 <b id="picked">0</b> / ${count} 個</p>`;
+    let picked = new Set();
+    document.querySelectorAll(".choice").forEach(btn => btn.addEventListener("click", () => {
+      if (lock || btn.disabled) return;
+      const idx = Number(btn.dataset.index), sym = answerSet[idx];
+      if (picked.has(sym)) return;
+      picked.add(sym); btn.disabled = true;
+      const isCorrect = currentSet.includes(sym);
+      btn.classList.add(isCorrect ? "correct" : "wrong");
+      total++;
+      if (isCorrect) { score+=10; correct++; }
+      $("scoreLabel").textContent = `⭐ 分數：${score}`;
+      $("picked").textContent = picked.size;
+      if (picked.size === count) evaluatePicture(picked);
+    }));
+  }
+  function evaluatePicture(picked) {
+    lock=true;
+    const missing = currentSet.filter(x=>!picked.has(x));
+    const wrong = [...picked].filter(x=>!currentSet.includes(x));
+    const perfect = missing.length===0 && wrong.length===0;
+    setFeedback(perfect ? "太厲害了！全部找對！🎉" : `完成作答！正確圖案是：${currentSet.join(" ")}。繼續加油！`, perfect ? "good" : "bad");
+    $("nextWrap").innerHTML = `<button class="primary" id="nextBtn">${question===4 && level===3 ? "查看結果" : "下一題 →"}</button>`;
+    $("nextBtn").addEventListener("click", () => { lock=false; nextQuestion(); });
+  }
+  function startSequenceRound() {
+    $("gameTitle").textContent = "第三關：順序記憶";
+    $("instruction").textContent = "請依序記住圖案出現的順序！";
+    $("timer").style.display = "block";
+    sequence = shuffle(symbols).slice(0,4);
+    sequencePick=[];
+    $("gameArea").innerHTML = `<div class="sequence-box" id="sequenceDisplay"><div class="sequence-item">準備</div></div><p class="center">仔細觀察每個圖案出現的順序</p>`;
+    let i=0;
+    const display = () => {
+      const box=$("sequenceDisplay");
+      if (i>=sequence.length) {
+        $("timer").style.display="none";
+        $("instruction").textContent="換你了！請按照剛才的順序點選圖案。";
+        renderSequenceChoices();
+        return;
+      }
+      box.innerHTML = `<div class="sequence-item active">${sequence[i]}</div>`;
+      $("timer").textContent=`圖案 ${i+1} / 4`;
+      i++;
+      setTimeout(display, 900);
+    };
+    setTimeout(display, 500);
+  }
+  function renderSequenceChoices() {
+    $("gameArea").innerHTML = `<div class="answer-slots">${sequence.map((_,i)=>`<div class="slot" id="slot${i}">?</div>`).join("")}</div><div class="sequence-inputs">${shuffle(sequence).map(x=>`<button data-symbol="${x}" aria-label="選擇${x}">${x}</button>`).join("")}</div><p class="center">已選擇 <b id="seqCount">0</b> / 4 個</p>`;
+    document.querySelectorAll(".sequence-inputs button").forEach(btn=>btn.addEventListener("click",()=>{
+      if(lock || btn.disabled) return;
+      const sym=btn.dataset.symbol;
+      sequencePick.push(sym); btn.disabled=true;
+      $("slot"+(sequencePick.length-1)).textContent=sym;
+      $("seqCount").textContent=sequencePick.length;
+      if(sequencePick.length===4) evaluateSequence();
+    }));
+  }
+  function evaluateSequence() {
+    lock=true;
+    let right=0;
+    sequencePick.forEach((x,i)=>{ total++; if(x===sequence[i]) {right++; score+=10; correct++;} });
+    $("scoreLabel").textContent=`⭐ 分數：${score}`;
+    const perfect=right===4;
+    setFeedback(perfect ? "順序完全正確！記憶力超棒！🌟" : `你答對 ${right} 個位置。正確順序：${sequence.join(" → ")}，再接再厲！`, perfect ? "good" : "bad");
+    $("nextWrap").innerHTML=`<button class="primary" id="nextBtn">查看結果</button>`;
+    $("nextBtn").addEventListener("click",()=>{lock=false;finishGame();});
+  }
+  function finishGame() {
+    stopTimer();
+    const accuracy=total ? Math.round(correct/total*100) : 0;
+    $("finalScore").textContent=`${score} 分`;
+    $("correctCount").textContent=correct;
+    $("totalCount").textContent=total;
+    $("accuracy").textContent=`${accuracy}%`;
+    let title, text;
+    if(accuracy>=90){title="🌟 記憶力小天才！";text="表現非常出色！你能仔細觀察並記住細節，繼續保持！";}
+    else if(accuracy>=65){title="🎀 記憶力很不錯！";text="你已經掌握不少線索，再多練習幾次，相信會更進步！";}
+    else if(accuracy>=40){title="🌷 持續練習中！";text="別氣餒，放慢速度、仔細觀察，每一次練習都是進步！";}
+    else {title="🐣 勇敢挑戰獎！";text="完成挑戰就是很棒的開始！下次再試一次，看看能不能突破自己！";}
+    $("evaluation").textContent=title; $("evaluationText").textContent=text;
+    $("progressBar").style.width="100%";
+    showScreen("result");
+  }
+  $("startBtn").addEventListener("click",startGame);
+  $("restartBtn").addEventListener("click",startGame);
+})();
+</script>
+</body>
+</html>
